@@ -35,6 +35,8 @@ jobs:
               page.on('console',m=>{if(m.text().includes('WebGL fallback')||m.text().includes('3D draw fallback'))errors.push(m.text())});
               await page.goto('file://'+process.cwd()+'/index.html');
               await page.waitForFunction(()=>window.VESPER && document.querySelector('#world3d'));
+              await page.waitForFunction(()=>window.VESPER.renderInfo().post===true);
+              console.log('Render configuration',await page.evaluate(()=>window.VESPER.renderInfo()));
               await page.screenshot({path:'qa/title.png'});
               await page.locator('#go').tap();
               await page.waitForFunction(()=>window.VESPER.state().mode==='play');
@@ -52,6 +54,9 @@ jobs:
                 assert(await page.evaluate(()=>!!world3D),'3D fell back');
                 await page.screenshot({path:'qa/stage-'+i+'.png'});
               }
+              await page.goto('file://'+process.cwd()+'/index.html?quality=low');
+              await page.waitForFunction(()=>window.VESPER?.renderInfo().quality===0 && window.VESPER.renderInfo().post===true);
+              await page.screenshot({path:'qa/low-quality.png'});
               await page.goto('file://'+process.cwd()+'/index.html?2d=1');
               await page.waitForFunction(()=>window.VESPER && !document.querySelector('#world3d'));
               await page.locator('#go').tap();
