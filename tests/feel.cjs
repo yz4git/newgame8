@@ -24,6 +24,16 @@ check('inactive excluded',!bladeContact(o,{x:55,y:0,r:10},.1,.05));
 room.rocks=[{x:28,y:0,r:12}];check('obstacle blocks sword',!bladeContact(o,{x:55,y:0,r:10},.5,.45));
 room.rocks=[];o.vx=100;o.vy=0;o.face=0;gait(o,1/60);let foot=o.gait.feet[1],footX=foot.x,footY=foot.y;o.x+=1;gait(o,1/60);
 check('stance world anchor',!foot.swing&&foot.x===footX&&foot.y===footY);
+
+load(2);check('boss introduction blocks simulation',bossIntro>0);let oldX=player.x;keys.add('KeyD');update(1/60);keys.clear();check('intro position frozen',player.x===oldX);
+bossIntro=0;room.rocks=[];let boss=enemies[0];boss.x=boss.y=0;player.x=90;player.y=0;player.inv=player.dash=player.guard=0;player.hp=100;boss.attack=0;boss.dir=0;bossRelease(boss);boss.t=.1;bossActive(boss,player,1/60);let afterCleave=player.hp;bossActive(boss,player,1/60);check('cleave single hit',afterCleave===77&&player.hp===77);
+player.hp=100;player.inv=0;player.x=120;player.y=0;boss.attack=1;bossRelease(boss);for(let i=0;i<10;i++)stepShockwaves(1/60);check('pulse delayed travel',player.hp===100);for(let i=0;i<30;i++)stepShockwaves(1/60);check('pulse hits once',player.hp===81);
+shockwaves=[];player.hp=100;player.inv=0;player.dash=.15;boss.attack=1;bossRelease(boss);player.x=30;stepShockwaves(1/60);check('pulse dodge',player.hp===100&&shockwaves[0].hit);player.dash=0;
+boss.attack=2;boss.aim=0;player.x=145;player.y=0;player.inv=0;room.rocks=[{x:70,y:0,r:16}];bossRelease(boss);boss.t=.15;bossActive(boss,player,1/60);check('lance cover',player.hp===100);
+room.rocks=[];bossRelease(boss);boss.t=.15;bossActive(boss,player,1/60);check('lance contact',player.hp===74);
+boss.hp=boss.max;boss.phase=0;check('tier one repertoire',[wardenMove(boss),wardenMove(boss)].join(',')==='0,1');boss.hp=boss.max*.6;boss.phase=0;check('tier two repertoire',[wardenMove(boss),wardenMove(boss),wardenMove(boss)].join(',')==='0,2,1');
+boss.hp=boss.max*.2;boss.phase=0;check('tier three repertoire',wardenMove(boss)===2&&wardenTier(boss)===2);
+let motifA=Array.from({length:32},(_,i)=>phraseNote(62481,2,Math.floor(i/8),i%8)),motifB=Array.from({length:32},(_,i)=>phraseNote(62481,2,Math.floor(i/8),i%8));check('score motif deterministic',motifA.join()===motifB.join()&&motifA.every(n=>n>=0&&n<=12));check('score motif variation',new Set(motifA).size>=4);
 return checks;`;
 const checks=new Function("document","window","location","innerWidth","innerHeight","devicePixelRatio","addEventListener","requestAnimationFrame","matchMedia","navigator","URLSearchParams","console",js+test)({getElementById:el,createElement:()=>({style:{},getContext:()=>null,remove:dummy}),addEventListener:dummy},{},{search:"?2d=1"},844,390,2,dummy,dummy,()=>({matches:false}),{maxTouchPoints:5},class{has(){return true}},{warn:dummy});
 for(const c of checks){console.log(c.ok?'PASS':'FAIL',c.name);assert(c.ok,c.name)}
