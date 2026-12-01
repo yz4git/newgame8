@@ -50,6 +50,18 @@ let recordA={seed:42,mission:'sprint',seconds:50,score:1000,rank:'A'},recordB={s
 start(42,'pilgrimage');check('full mission trial locked',trialState==='locked');enemies=[];wavePending=[];player.x=-220;player.y=0;update(1/60);check('altar required after regular waves',trialState==='await'&&!room.cleared);player.x=room.beacon.x;player.y=room.beacon.y;update(1/60);check('altar spawns extra encounter',trialState==='active'&&enemies.length===3&&!room.cleared);enemies=[];update(1/60);check('altar completion opens exit',trialState==='done'&&room.cleared);start(42,'sprint');check('sprint remains available',trialState==='none');
 
 start(42,'sprint');resetControls();check('stick acquires its touch',beginControl('stick','t:1',{clientX:90,clientY:50})&&joy.x>.9);check('attack with independent touch',beginControl('atk','t:2',{})&&held&&joy.x>.9);check('other touch cannot steal stick',!beginControl('stick','t:3',{clientX:10,clientY:50}));releaseToken('t:2');check('attack release preserves stick',!held&&joy.x>.9);beginControl('atk','t:4',{});releaseToken('t:1');check('stick release preserves attack',joy.id===null&&joy.x===0&&joy.y===0&&held);releaseToken('t:4');beginControl('stick','t:5',{clientX:10,clientY:50});reconcileTouches([{identifier:6}]);check('missing touch clears stick',joy.x===0&&owners.stick===null);beginControl('stick','p:9',{clientX:90,clientY:50});releaseToken('p:9');check('global pointer release',joy.x===0&&joy.id===null);beginControl('stick','t:7',{clientX:90,clientY:50});beginControl('atk','t:8',{});resetControls();check('lifecycle resets all controls',!held&&joy.id===null&&controlIds.every(k=>owners[k]===null)&&!attackRequest);cameraZoom=1;cameraStep(1/60);check('gameplay camera fixed zoom',cameraZoom===1);menu('pause');check('paused controls reject touch',!beginControl('stick','t:1',{clientX:90,clientY:50}));resume();
+
+start(42,'sprint');resetControls();let eventPrevented=false;
+let ta={identifier:21,clientX:90,clientY:50,target:{closest:()=>({id:'stick'})}},tb={identifier:22,target:{closest:()=>({id:'atk'})}};
+startTouches({cancelable:true,preventDefault(){eventPrevented=true},touches:[ta,tb],changedTouches:[ta,tb]});
+check('delegated simultaneous start',eventPrevented&&joy.x>.9&&held);
+finishTouches({cancelable:true,preventDefault(){},touches:[ta],changedTouches:[tb],type:'touchend'});
+check('delegated single release preserves other finger',!held&&joy.x>.9);
+finishTouches({cancelable:true,preventDefault(){},touches:[],changedTouches:[ta],type:'touchcancel'});
+check('delegated cancellation resets stick',joy.x===0&&owners.stick===null);
+beginControl('stick','t:23',{clientX:90,clientY:50});let priorH=innerHeight;innerHeight=priorH-25;viewportChanged();check('minor Safari viewport resize preserves touch',joy.x>.9);innerHeight=innerWidth+100;viewportChanged();check('rotation resets touch',joy.x===0&&owners.stick===null);innerHeight=priorH;viewportChanged();
+hudFingers.pause=8;hudFingers.mute=9;resetControls();check('HUD lifecycle ownership reset',hudFingers.pause===null&&hudFingers.mute===null);
+beginControl('stick','t:24',{clientX:NaN,clientY:50});check('invalid coordinates cannot latch stick',joy.x===0&&owners.stick===null);
 return checks;`;
 const checks=new Function("document","window","location","innerWidth","innerHeight","devicePixelRatio","addEventListener","requestAnimationFrame","matchMedia","navigator","URLSearchParams","console",js+test)({getElementById:el,createElement:()=>({style:{},getContext:()=>null,remove:dummy}),addEventListener:dummy},{},{search:"?2d=1"},844,390,2,dummy,dummy,()=>({matches:false}),{maxTouchPoints:5},class{has(){return true}},{warn:dummy});
 for(const c of checks){console.log(c.ok?'PASS':'FAIL',c.name);assert(c.ok,c.name)}
