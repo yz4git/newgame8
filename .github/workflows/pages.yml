@@ -1,0 +1,44 @@
+name: Deploy VESPER to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package versioned release
+        shell: bash
+        run: |
+          test -s index.html
+          mkdir -p "_site/releases/$GITHUB_SHA"
+          cp index.html "_site/releases/$GITHUB_SHA/index.html"
+          printf '{"build":"%s"}\n' "$GITHUB_SHA" > _site/version.json
+          cat > _site/index.html <<'HTML'
+          <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VESPER</title><style>body{background:#0b1219;color:#e8f4f1;font:16px system-ui;padding:24px}button{padding:14px}</style></head><body><h1>VESPER</h1><p id="status">最新バージョンを確認中…</p><button onclick="start()">再試行</button><script>
+          async function start(){try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('version');const {build}=await r.json();if(!/^[a-f0-9]{40}$/.test(build))throw Error('build');const u=new URL('./releases/'+build+'/index.html',location.href);u.search=location.search;u.hash=location.hash;location.replace(u.href);}catch(e){document.getElementById('status').textContent='最新版を確認できません。通信を確認して再試行してください。';}}start();
+          </script></body></html>
+          HTML
+          cp _site/index.html _site/latest.html
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
