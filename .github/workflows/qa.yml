@@ -16,7 +16,9 @@ jobs:
         with:
           node-version: 22
       - name: Combat logic regression
-        run: node tests/feel.cjs
+        run: |
+          node tests/feel.cjs
+          node tests/policies.cjs
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Test WebGL and mobile inputs
