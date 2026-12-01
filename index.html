@@ -194,13 +194,34 @@ function createWorld3D(){
   for(let q of room.tiles){let x=q.x+20,y=q.y+20;block([x,y,-1],[38.5,38.5,2],mix(a,b,q.v*.72),0,.16);if(q.cr>.78)block([x,y,.3],[11,2,.5],e,q.a,.6,.13)}
   for(let side of [-1,1]){
    block([0,side*room.h/2,10],[room.w+26,13,20],a);block([0,side*room.h/2,22],[room.w+26,3,2],e,0,.5,.4);
-   for(let i=0;i<8;i++){let x=-350+i*100, y=side*245,h=55+r()*60;block([x,y,h/2],[25,29,h],b);block([x,y,h],[36,40,12],a);block([x,y-side*15,h*.6],[5,3,h*.55],e,0,.7,.45);
+   for(let i=0;i<8;i++){let x=-350+i*100, y=side*245,h=side===1?12+r()*8:55+r()*60;block([x,y,h/2],[25,29,h],b);block([x,y,h],[36,40,12],a);block([x,y-side*15,h*.6],[5,3,h*.55],e,0,.7,.45);
     if(side===-1&&i<7){let hh=80+level*15;for(let j=0;j<9;j++){let t=j*Math.PI/8,tt=(j+1)*Math.PI/8,p=[x+50+Math.cos(t)*50,y,hh+Math.sin(t)*36],q=[x+50+Math.cos(tt)*50,y,hh+Math.sin(tt)*36];tube(p,q,5,5,a,4,.65)}}
    }
   }
-  for(let q of room.ruins){if(Math.abs(q.y)>room.h*.43)continue;block([q.x,q.y,q.h/2],[q.w*.64,q.w*.64,q.h],mix(a,b,q.v),q.a);block([q.x,q.y,q.h+3],[q.w,q.w,8],a,q.a);gem([q.x,q.y,q.h+13],7,20,e,.4,.6)}
+  for(let q of room.ruins){if(Math.abs(q.y)>room.h*.43||q.y>room.h*.20)continue;block([q.x,q.y,q.h/2],[q.w*.64,q.w*.64,q.h],mix(a,b,q.v),q.a);block([q.x,q.y,q.h+3],[q.w,q.w,8],a,q.a);gem([q.x,q.y,q.h+13],7,20,e,.4,.6)}
   for(let q of room.rocks){let h=20+q.v*24;block([q.x,q.y,4],[q.r*1.8,q.r*1.8,8],b,q.a);tube([q.x,q.y,8],[q.x,q.y,h],q.r*.85,q.r*.58,a,6,.3);gem([q.x,q.y,h],q.r*.55,h*.46,mix(a,silver,.22),.4)}
   for(let q of room.plants){let h=q.h,x=q.x,y=q.y;for(let k=0;k<3;k++){let t=q.a+k*2.09;const p=[x,y,0],tip=[x+Math.cos(t)*h*.35,y+Math.sin(t)*h*.35,h*(.6+k*.25)];tube(p,tip,1.7,0,mix(a,e,.35),4,.1,.1)}}
+  // Distinct architectural grammars outside the collision arena.
+  if(level===0){
+   for(let i=0;i<7;i++){let x=-300+i*100,y=-258;
+    for(let k=0;k<3;k++){let h=30+r()*65,off=(r()-.5)*30;tube([x+off,y,4],[x+off*.5,y-10,h],3,1.1,mix(a,e,.35),5,.15);gem([x+off*.5,y-10,h+4],3+r()*3,10+r()*8,e,.32,.48);}
+    block([x,y,7],[55,27,14],b);block([x,y,17],[45,17,6],a);
+   }
+  }else if(level===1){
+   for(let i=0;i<9;i++){let x=-400+i*100,y=-270,h=92+r()*58;
+    block([x,y,h/2],[52,20,h],b);block([x,y,h],[60,25,6],a);
+    for(let k=0;k<6;k++){block([x,y+11,16+k*11],[38,2,2],e,0,.8,.48);block([x,y+12,20+k*11],[8+r()*14,2,2],silver,0,.4,.07);}
+    tube([x-40,y,10],[x+40,y,10],3,3,e,6,.65,.32);
+   }
+   for(let k=-2;k<=2;k++)block([0,k*72,.4],[760,1.8,.6],e,0,.1,.22);
+  }else{
+   for(let i=0;i<5;i++){let x=-280+i*140,y=-275,h=105+r()*65;
+    tube([x,y,0],[x,y,h],25,17,b,8,.7);tube([x,y,h-10],[x,y,h],27,27,a,8,.8);
+    for(let k=0;k<3;k++)block([x,y+23,35+k*25],[14,2,18],e,0,.2,.72);
+    for(let side of [-1,1])tube([x+side*45,y,0],[x+side*16,y,h*.68],5,5,a,5,.6);
+   }
+   for(let i=0;i<16;i++){let theta=i*TAU/16;band(0,0,.45,180,6,e,.18,theta,.13);band(0,0,.45,209,4,e,.15,theta,.18)}
+  }
   for(let i=0;i<3;i++)band(0,0,.7,80+i*40,1.7,e,.2);
   for(let i=0;i<12;i++){let t=i/12*TAU;band(0,0,1,192,4,e,.2,t,.22)}
   // Landmark silhouettes outside the collision arena, generated from the seed.
