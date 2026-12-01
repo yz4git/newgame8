@@ -22,8 +22,8 @@ check('behind excluded',!bladeContact(o,{x:-45,y:0,r:10},.5,.45));
 check('out of reach excluded',!bladeContact(o,{x:100,y:0,r:10},.5,.45));
 check('inactive excluded',!bladeContact(o,{x:55,y:0,r:10},.1,.05));
 room.rocks=[{x:28,y:0,r:12}];check('obstacle blocks sword',!bladeContact(o,{x:55,y:0,r:10},.5,.45));
-room.rocks=[];o.vx=100;o.vy=0;o.face=0;gait(o,1/60);let foot=o.gait.feet[1],fx=foot.x,fy=foot.y;o.x+=1;gait(o,1/60);
-check('stance world anchor',!foot.swing&&foot.x===fx&&foot.y===fy);
+room.rocks=[];o.vx=100;o.vy=0;o.face=0;gait(o,1/60);let foot=o.gait.feet[1],footX=foot.x,footY=foot.y;o.x+=1;gait(o,1/60);
+check('stance world anchor',!foot.swing&&foot.x===footX&&foot.y===footY);
 return checks;`;
 const checks=new Function("document","window","location","innerWidth","innerHeight","devicePixelRatio","addEventListener","requestAnimationFrame","matchMedia","navigator","URLSearchParams","console",js+test)({getElementById:el,createElement:()=>({style:{},getContext:()=>null,remove:dummy}),addEventListener:dummy},{},{search:"?2d=1"},844,390,2,dummy,dummy,()=>({matches:false}),{maxTouchPoints:5},class{has(){return true}},{warn:dummy});
 for(const c of checks){console.log(c.ok?'PASS':'FAIL',c.name);assert(c.ok,c.name)}
