@@ -14,6 +14,16 @@ player.dash=.1;player.inv=.2;player.perfect=0;let d=skill.dodges;harm(10,null);h
 load(1);let caster=enemies.find(e=>e.type==='caster');caster.x=player.x+200;caster.y=player.y;player.guard=.2;player.inv=0;player.dash=0;shots=[{x:player.x+3,y:player.y,vx:0,vy:0,life:3,owner:caster}];update(1/60);check('projectile reflection',shots.some(q=>q.reflected)&&skill.reflections===1);
 load(0);enemies=[];for(let i=0;i<60;i++)update(1/60);check('wave advance not premature clear',enemies.length===4&&!room.cleared&&!wavePending.length);
 load(2);player.x=0;player.y=0;let b=enemies[0];damage(b,120);check('boss armor stage',b.brokenMask>0);check('finite combatants',[player,...enemies].every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)));
+
+load(0);room.rocks=[];let o=player;o.x=o.y=o.dir=0;o.combo=0;let pose=swingPose(o,.5);
+check('swing center',Math.abs(pose.angle)<.001);
+check('active blade contact',bladeContact(o,{x:55,y:0,r:10},.5,.45));
+check('behind excluded',!bladeContact(o,{x:-45,y:0,r:10},.5,.45));
+check('out of reach excluded',!bladeContact(o,{x:100,y:0,r:10},.5,.45));
+check('inactive excluded',!bladeContact(o,{x:55,y:0,r:10},.1,.05));
+room.rocks=[{x:28,y:0,r:12}];check('obstacle blocks sword',!bladeContact(o,{x:55,y:0,r:10},.5,.45));
+room.rocks=[];o.vx=100;o.vy=0;o.face=0;gait(o,1/60);let foot=o.gait.feet[1],fx=foot.x,fy=foot.y;o.x+=1;gait(o,1/60);
+check('stance world anchor',!foot.swing&&foot.x===fx&&foot.y===fy);
 return checks;`;
 const checks=new Function("document","window","location","innerWidth","innerHeight","devicePixelRatio","addEventListener","requestAnimationFrame","matchMedia","navigator","URLSearchParams","console",js+test)({getElementById:el,createElement:()=>({style:{},getContext:()=>null,remove:dummy}),addEventListener:dummy},{},{search:"?2d=1"},844,390,2,dummy,dummy,()=>({matches:false}),{maxTouchPoints:5},class{has(){return true}},{warn:dummy});
 for(const c of checks){console.log(c.ok?'PASS':'FAIL',c.name);assert(c.ok,c.name)}
