@@ -51,6 +51,24 @@ jobs:
               assert(after.x>initial.x+5,'movement failed');
               await page.locator('#atk').tap();
               await page.waitForFunction(()=>player.atk>0||player.cd>0);
+              // Use real Chromium touch injection, not synthetic pointer ownership only.
+              const cdp=await page.context().newCDPSession(page);
+              const stick=await page.locator('#stick').boundingBox(),atk=await page.locator('#atk').boundingBox();
+              const finger={id:1,x:stick.x+stick.width*.80,y:stick.y+stick.height*.5},strike={id:2,x:atk.x+atk.width*.5,y:atk.y+atk.height*.5};
+              const touch=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+              await touch('touchStart',[finger]);
+              await page.waitForFunction(()=>window.VESPER.state().input.x>.2);
+              await touch('touchStart',[finger,strike]);
+              await page.waitForFunction(()=>window.VESPER.state().input.held&&window.VESPER.state().input.x>.2);
+              await touch('touchMove',[{...finger,x:finger.x+35},strike]);
+              await touch('touchEnd',[]);
+              await page.waitForFunction(()=>{const q=window.VESPER.state().input;return !q.held&&q.x===0&&q.y===0&&q.owners.stick===null});
+              await touch('touchStart',[finger]);await touch('touchCancel',[]);
+              await page.waitForFunction(()=>window.VESPER.state().input.x===0);
+              const prevented=await page.evaluate(()=>{let e=new Event('gesturestart',{cancelable:true,bubbles:true});document.dispatchEvent(e);return e.defaultPrevented});
+              assert(prevented,'gesture suppression failed');
+              assert.equal(await page.evaluate(()=>window.VESPER.state().cameraZoom),1);
+              assert.equal(await page.evaluate(()=>window.visualViewport.scale),1);
               for(let i=0;i<3;i++){
                 await page.evaluate(i=>{load(i);mode='play';},i);
                 await page.waitForTimeout(300);
