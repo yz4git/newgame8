@@ -182,7 +182,7 @@ for(let type of ['pointerup','pointercancel'])addEventListener(type,e=>releaseTo
 addEventListener('keydown',e=>{if(mode==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))prevent(e);if(e.repeat)return;if(e.code==='Escape'){mode==='play'?menu('pause'):mode==='pause'?resume():null;return}if(mode!=='play'||transit>0||bossIntro>0)return;keys.add(e.code);if(e.code==='KeyJ')attackRequest=true;if(e.code==='KeyK'||e.code==='Space')dashRequest=true;if(e.code==='KeyL')guardRequest=true});
 addEventListener('keyup',e=>keys.delete(e.code));
 // Suppress iOS Safari gestures on the game surface, while preserving seed editing in menus.
-function gameGesture(e){if(mode==='play'){prevent(e);if(e.type==='gesturestart'||e.type==='gesturechange')resetControls()}}
+function gameGesture(e){if(mode==='play')prevent(e)}
 for(let type of ['gesturestart','gesturechange','gestureend','dblclick','contextmenu'])document.addEventListener(type,gameGesture,captureNonPassive);
 document.addEventListener('touchstart',e=>{if(mode==='play'&&e.touches.length>1){prevent(e);reconcileTouches(e.touches)}},captureNonPassive);
 let lastTap=0;
